@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎄 聖誕娛樂：聖誕禮物忍者 | 甜蜜週年挑戰</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+            font-family: 'Noto Sans TC', sans-serif; background: #03050c; color: #f8fafc;
+            user-select: none; touch-action: none;
+        }
+        #introOverlay {
+            position: fixed; inset: 0; z-index: 100;
+            background: radial-gradient(circle at 50% 30%, #2e1065 0%, #0f172a 60%, #030712 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 1.2s ease, visibility 1.2s ease;
+        }
+        #introCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        #gameCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 5; cursor: crosshair; }
+        #webcamVideo { display: none; }
+        .glass-panel {
+            background: rgba(10, 16, 36, 0.74); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(251, 191, 36, 0.28);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .glass-modal {
+            background: linear-gradient(150deg, rgba(30, 27, 75, 0.86), rgba(15, 23, 42, 0.92));
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(253, 224, 71, 0.36); box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%); color: #090d1e;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, filter 0.18s ease;
+        }
+        .btn-gold:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); filter: brightness(1.06); }
+        .btn-emerald {
+            background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: #ffffff;
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.36), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, filter 0.18s ease;
+        }
+        .btn-emerald:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); filter: brightness(1.06); }
+        @keyframes rainbowGlow {
+            0% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.65); border-color: #f87171; }
+            33% { box-shadow: 0 0 26px rgba(250, 204, 21, 0.7); border-color: #fde047; }
+            66% { box-shadow: 0 0 26px rgba(52, 211, 153, 0.7); border-color: #34d399; }
+            100% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.65); border-color: #f87171; }
+        }
+        .rainbow-card { animation: rainbowGlow 2.4s linear infinite; }
+        @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+        .float-slow { animation: floatSlow 3.2s ease-in-out infinite; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+    <!-- 開場浪漫聖誕特效 Overlay -->
+    <div id="introOverlay">
+        <canvas id="introCanvas"></canvas>
+        <div class="relative z-10 text-center px-4 max-w-xl mx-auto float-slow">
+            <div class="text-6xl sm:text-7xl mb-4 drop-shadow-lg">🎄 ❄️ ✨</div>
+            <div class="inline-block mb-3 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-black tracking-widest uppercase">
+                ✨ 特別的專屬禮物 ✨
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4 drop-shadow-md">
+                歡迎挑戰者 <span class="bg-gradient-to-r from-amber-200 via-rose-300 to-amber-100 bg-clip-text text-transparent underline decoration-amber-400/50">邱睿庭</span>！
+            </h1>
+            <p class="text-base sm:text-xl font-bold text-rose-200/95 leading-relaxed mb-8 drop-shadow">
+                那我們開始<br class="sm:hidden">❤️ <strong>交往一週年歲月挑戰</strong> ❤️
+            </p>
+            <button id="enterGameBtn" type="button" class="btn-gold py-4 px-8 rounded-2xl font-black text-base sm:text-lg inline-flex items-center gap-3 cursor-pointer">
+                <span>🎁</span><span>進入「聖誕娛樂：聖誕禮物忍者」</span><span>✨</span>
+            </button>
+        </div>
+    </div>
+
+    <video id="webcamVideo" playsinline autoplay muted></video>
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 頂部狀態列 (HUD) -->
+    <header id="hudHeader" class="hidden fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 pointer-events-none">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 glass-panel rounded-2xl px-3 sm:px-4 py-2 pointer-events-auto">
+                <div class="text-xl sm:text-2xl">✨</div>
+                <div>
+                    <div class="text-[11px] sm:text-xs text-amber-300 font-bold flex items-center gap-1.5">
+                        <span>斬擊得分</span>
+                        <span class="text-slate-400 font-normal">| 最佳 <span id="bestScoreHud" class="text-amber-200 font-bold">0</span></span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="scoreHud" class="text-xl sm:text-3xl font-black text-white tabular-nums">0</span>
+                        <span id="comboHud" class="hidden text-[11px] font-black bg-gradient-to-r from-amber-400 to-rose-400 text-slate-950 px-2 py-0.5 rounded-full">3x COMBO!</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 條生命值與大絕招狀態 -->
+            <div class="flex items-center gap-2.5 sm:gap-4 glass-panel rounded-2xl px-3.5 sm:px-5 py-2 pointer-events-auto">
+                <div class="flex items-center gap-0.5 sm:gap-1 pr-2.5 sm:pr-3.5 border-r border-white/15" id="livesContainer" title="生命值（5條命）">
+                    <span class="text-base sm:text-xl">❤️</span>
+                    <span class="text-base sm:text-xl">❤️</span>
+                    <span class="text-base sm:text-xl">❤️</span>
+                    <span class="text-base sm:text-xl">❤️</span>
+                    <span class="text-base sm:text-xl">❤️</span>
+                </div>
+                <div class="min-w-[115px] sm:min-w-[155px]">
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-bold mb-1">
+                        <span id="novaStatusLabel" class="text-cyan-300">🖐️/✌️ 全屏星爆就緒</span>
+                        <span id="novaPercentText" class="text-amber-200 tabular-nums">100%</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-white/15">
+                        <div id="novaChargeBar" class="h-full w-full bg-gradient-to-r from-cyan-400 via-amber-300 to-rose-400 transition-all duration-150 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <button id="spawnEasterEggBtn" type="button" class="glass-panel hover:border-amber-300 px-2.5 sm:px-3 py-2 rounded-2xl text-xs font-black text-amber-200 bg-gradient-to-r from-rose-900/60 to-amber-900/60 flex items-center gap-1 cursor-pointer">
+                    <span>🎬</span><span>測試彩蛋</span>
+                </button>
+                <button id="toggleBgBtn" type="button" class="glass-panel hover:border-cyan-300/60 px-2.5 py-2 rounded-2xl text-xs font-bold text-cyan-200 hidden sm:flex items-center gap-1 cursor-pointer">
+                    <span>🌌</span><span id="bgModeLabel">背景: 極光夜空</span>
+                </button>
+                <button id="toggleInputModeBtn" type="button" class="glass-panel hover:border-emerald-300/60 px-2.5 sm:px-3 py-2 rounded-2xl text-xs font-bold text-emerald-200 flex items-center gap-1 cursor-pointer">
+                    <span id="inputModeIcon">🖐️</span><span id="inputModeLabel">手勢模式</span>
+                </button>
+                <button id="muteToggleBtn" type="button" class="glass-panel hover:border-amber-300/60 p-2 rounded-2xl text-base sm:text-lg cursor-pointer">
+                    <span id="muteIcon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 左下角提示與手動星爆 -->
+    <aside id="helperWidget" class="hidden fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-20 max-w-[305px] pointer-events-none">
+        <div class="glass-panel rounded-2xl p-3 pointer-events-auto">
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-black text-amber-300 flex items-center gap-1">
+                    <span>🪄</span><span id="trackerStatusTitle">食指星塵刀光追蹤中</span>
+                </span>
+                <span id="novaHoldPill" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-cyan-400/25 text-cyan-200 border border-cyan-300/50">蓄力 0%</span>
+            </div>
+            <p id="trackerHintDesc" class="text-[11px] text-slate-300 leading-relaxed">
+                親手切開 <strong class="text-sky-300">💙帥哥(+50)</strong> 與 <strong class="text-rose-300">💖情侶(+150)</strong>！避開 <strong class="text-purple-300">💜美女(-100)</strong>（三種照片皆免疫全屏星爆）。
+            </p>
+            <button id="manualNovaBtn" type="button" class="mt-2 w-full py-1.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500/30 to-amber-500/30 hover:from-cyan-500/45 hover:to-amber-500/45 border border-cyan-300/40 text-xs font-black text-cyan-100 flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>💥</span><span>施放「聖誕魔法全屏消除」</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- 右下角 PIP 鏡頭 -->
+    <aside id="pipWrapper" class="hidden fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-20 pointer-events-none">
+        <div class="glass-panel rounded-2xl p-2 sm:p-2.5 pointer-events-auto w-[150px] sm:w-[205px]">
+            <div class="flex items-center justify-between gap-1 mb-1.5 px-0.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="pipDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span id="pipHeaderText" class="text-[11px] font-bold text-slate-200 truncate">鏡頭指尖追蹤</span>
+                </div>
+                <button id="toggleSkeletonBtn" type="button" class="text-[10px] font-bold px-1.5 py-0.5 rounded-lg bg-white/10 text-amber-200 border border-white/10 cursor-pointer shrink-0">骨架: 開</button>
+            </div>
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 border border-white/15">
+                <canvas id="pipCanvas" class="w-full h-full block"></canvas>
+                <div id="pipOfflineMask" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 text-center p-2">
+                    <div class="text-xl mb-1">🖱️</div>
+                    <div class="text-[11px] font-bold text-amber-200">滑鼠 / 觸控滑動</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 神秘彩蛋觸發 Overlay -->
+    <div id="easterEggOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="glass-modal rainbow-card max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+            <div class="text-5xl sm:text-6xl mb-2 animate-bounce">🎬🎉🎁</div>
+            <h2 class="text-xl sm:text-2xl font-black text-white mb-1.5">🎉 恭喜邱睿庭切中一週年彩蛋！</h2>
+            <p class="text-amber-200 text-xs sm:text-sm font-bold mb-2">即將為您自動跳轉至一週年交往紀念片...</p>
+            <div id="eggRedirectStatus" class="text-[11px] text-cyan-200/90 bg-slate-950/60 border border-white/10 rounded-xl px-3 py-1.5 mb-4 break-all">前往神秘影片區</div>
+            <div class="relative w-28 h-28 mx-auto mb-5 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" fill="rgba(15, 23, 42, 0.75)" stroke="rgba(255, 255, 255, 0.14)" stroke-width="8" />
+                    <circle id="eggRingProgress" cx="60" cy="60" r="52" fill="none" stroke="#fde047" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="0" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="eggCountdownNumber" class="text-4xl font-black text-amber-300 tabular-nums">3</span>
+                    <span class="text-[11px] font-bold text-slate-300 mt-1">秒後跳轉</span>
+                </div>
+            </div>
+            <div class="w-full h-2.5 bg-slate-900/90 rounded-full overflow-hidden border border-white/15 mb-5">
+                <div id="eggLinearBar" class="h-full w-full bg-gradient-to-r from-rose-500 via-amber-300 to-emerald-400 rounded-full"></div>
+            </div>
+            <div class="space-y-2.5">
+                <a id="easterEggDirectLink" href="https://www.youtube.com/watch?v=TcXGftd6LL4" target="_blank" rel="noopener noreferrer" class="btn-gold inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-2xl font-black text-sm">
+                    <span>▶️</span><span>立即前往一週年交往紀念片</span>
+                </a>
+                <button id="resumeAfterEggBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-200 cursor-pointer">
+                    取消跳轉並繼續遊戲
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主選單 Modal -->
+    <section id="startModal" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/65 backdrop-blur-sm">
+        <div class="glass-modal max-w-3xl w-full rounded-3xl p-5 sm:p-7 relative overflow-hidden max-h-[96vh] overflow-y-auto no-scrollbar">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-rose-500 via-amber-300 to-cyan-400"></div>
+
+            <div class="text-center mb-3.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold mb-1.5">
+                    <span>邱睿庭專屬 · 交往一週年歲月挑戰（5條命 ❤️❤️❤️❤️❤️）</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-amber-200 via-white to-rose-200 bg-clip-text text-transparent">
+                    🎄 聖誕娛樂：聖誕禮物忍者
+                </h1>
+            </div>
+
+            <!-- 物品與三種照片計分網格 -->
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 mb-3.5 text-center">
+                <div class="bg-slate-950/55 border border-white/10 rounded-xl p-2">
+                    <div class="text-xl">🎄🎁🍬</div>
+                    <div class="text-[11px] font-bold text-white mt-0.5">聖誕禮物</div>
+                    <div class="text-[11px] font-black text-amber-300">+10 ~ +25</div>
+                </div>
+                <div class="bg-slate-950/55 border border-amber-300/35 rounded-xl p-2">
+                    <div class="text-xl">⭐</div>
+                    <div class="text-[11px] font-bold text-amber-200 mt-0.5">許願星</div>
+                    <div class="text-[11px] font-black text-yellow-300">+50 連擊</div>
+                </div>
+                <div class="bg-rose-950/55 border border-rose-500/40 rounded-xl p-2">
+                    <div class="text-xl">💣</div>
+                    <div class="text-[11px] font-bold text-rose-200 mt-0.5">冰塊炸彈</div>
+                    <div class="text-[11px] font-black text-rose-400">-1 ❤️</div>
+                </div>
+                <div class="bg-purple-950/70 border border-purple-400/60 rounded-xl p-2">
+                    <div class="text-xl">💜</div>
+                    <div class="text-[11px] font-bold text-purple-200 mt-0.5">美女照</div>
+                    <div class="text-[11px] font-black text-fuchsia-300">-100 分</div>
+                </div>
+                <div class="bg-sky-950/70 border border-sky-400/60 rounded-xl p-2">
+                    <div class="text-xl">💙</div>
+                    <div class="text-[11px] font-bold text-sky-200 mt-0.5">帥哥照</div>
+                    <div class="text-[11px] font-black text-cyan-300">+50 分</div>
+                </div>
+                <div class="bg-pink-950/70 border border-pink-400/60 rounded-xl p-2">
+                    <div class="text-xl">💖</div>
+                    <div class="text-[11px] font-bold text-pink-200 mt-0.5">情侶照</div>
+                    <div class="text-[11px] font-black text-rose-300">+150 分</div>
+                </div>
+            </div>
+
+            <!-- 三大資料夾狀態與一鍵載入列 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3.5 text-xs">
+                <div class="bg-purple-950/45 border border-purple-400/35 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-black text-purple-200 truncate">📁 beauty/</div>
+                        <div id="beautyStatus" class="text-[11px] text-amber-300 truncate">偵測中...</div>
+                    </div>
+                    <label class="shrink-0 cursor-pointer px-2.5 py-1.5 rounded-lg bg-purple-600/50 hover:bg-purple-600/75 border border-purple-300/60 text-[11px] font-bold text-white">
+                        選取<input id="beautyFolderInput" type="file" webkitdirectory directory multiple accept="image/*" class="hidden">
+                    </label>
+                </div>
+
+                <div class="bg-sky-950/45 border border-sky-400/35 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-black text-sky-200 truncate">📁 handsome/</div>
+                        <div id="handsomeStatus" class="text-[11px] text-amber-300 truncate">偵測中...</div>
+                    </div>
+                    <label class="shrink-0 cursor-pointer px-2.5 py-1.5 rounded-lg bg-sky-600/50 hover:bg-sky-600/75 border border-sky-300/60 text-[11px] font-bold text-white">
+                        選取<input id="handsomeFolderInput" type="file" webkitdirectory directory multiple accept="image/*" class="hidden">
+                    </label>
+                </div>
+
+                <div class="bg-pink-950/45 border border-pink-400/35 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-black text-pink-200 truncate">📁 couple/</div>
+                        <div id="coupleStatus" class="text-[11px] text-amber-300 truncate">偵測中...</div>
+                    </div>
+                    <label class="shrink-0 cursor-pointer px-2.5 py-1.5 rounded-lg bg-pink-600/50 hover:bg-pink-600/75 border border-pink-300/60 text-[11px] font-bold text-white">
+                        選取<input id="coupleFolderInput" type="file" webkitdirectory directory multiple accept="image/*" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-r from-rose-950/70 via-amber-950/60 to-emerald-950/70 border border-amber-300/40 rounded-xl p-2.5 mb-3.5 flex items-center gap-2.5 text-xs">
+                <div class="text-2xl shrink-0">🛡️</div>
+                <div class="text-slate-200">
+                    <strong>全屏星爆免疫規則：</strong>發動 🖐️ 或 ✌️ 全屏消除時，<strong>美女照、帥哥照、情侶照</strong>皆免疫不會被誤消；分數大於 <strong>1500 分</strong>解鎖週年影片彩蛋！
+                </div>
+            </div>
+
+            <div id="initBanner" class="hidden mb-3 p-2.5 rounded-xl text-xs font-medium"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="startCameraBtn" type="button" class="btn-gold py-3.5 px-5 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                    <span>📷</span><span>開啟鏡頭 (AI 食指追蹤)</span>
+                </button>
+                <button id="startFallbackBtn" type="button" class="btn-emerald py-3.5 px-5 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🖱️</span><span>滑鼠 / 觸控滑動模式</span>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-2.5 border-t border-white/10">
+                <span>🏆 歷史最高紀錄：<strong id="startBestScoreText" class="text-amber-300 text-sm">0</strong> 分</span>
+                <span>🔒 本地即時視覺運算</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 遊戲結束結算 Modal -->
+    <section id="gameOverModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+        <div class="glass-modal max-w-md w-full rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-rose-500 via-amber-300 to-emerald-400"></div>
+            <div id="overRankIcon" class="text-6xl mb-2 float-slow">🏆</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">魔法斬擊結束！</h2>
+            <div id="overRankTitle" class="inline-block mt-2 mb-5 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-black">
+                稱號：週年慶典魔法使
+            </div>
+            <div class="bg-slate-950/65 border border-white/15 rounded-2xl p-4 mb-6">
+                <div class="text-xs text-slate-400 font-bold">挑戰者 邱睿庭 的最終得分</div>
+                <div id="overScoreText" class="text-4xl sm:text-5xl font-black text-amber-300 my-1 tabular-nums">0</div>
+                <div id="overNewRecordBadge" class="hidden inline-block text-[11px] font-black bg-emerald-400 text-slate-950 px-2.5 py-0.5 rounded-full mb-2">
+                    🎉 刷新最高紀錄！
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/10 text-xs">
+                    <div>
+                        <div class="text-slate-400">切開聖誕物品</div>
+                        <div id="overSlicedCount" class="text-sm sm:text-base font-black text-white mt-0.5">0 個</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-400">最高連擊</div>
+                        <div id="overMaxCombo" class="text-sm sm:text-base font-black text-cyan-300 mt-0.5">0x</div>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-2.5">
+                <button id="restartBtn" type="button" class="btn-gold w-full py-3.5 px-6 rounded-2xl font-black text-base flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🔄</span><span>再次挑戰一週年關卡</span>
+                </button>
+                <button id="returnMenuBtn" type="button" class="w-full py-2.5 px-6 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold text-slate-200 cursor-pointer">
+                    返回主選單 / 切換模式
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script type="module">
+        import { FilesetResolver, HandLandmarker } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm';
+
+        // 1. 開場動畫
+        const introOverlay = document.getElementById('introOverlay');
+        const introCanvas = document.getElementById('introCanvas');
+        const introCtx = introCanvas ? introCanvas.getContext('2d') : null;
+        const enterGameBtn = document.getElementById('enterGameBtn');
+        let introActive = true, introSnow = [], introStars = [];
+
+        function initIntroParticles() {
+            const w = window.innerWidth, h = window.innerHeight;
+            introCanvas.width = w; introCanvas.height = h;
+            introSnow = Array.from({ length: 60 }, () => ({
+                x: Math.random() * w, y: Math.random() * h, r: Math.random() * 3 + 1,
+                vy: Math.random() * 35 + 20, vx: Math.random() * 15 - 7.5, alpha: Math.random() * 0.7 + 0.3
+            }));
+            introStars = Array.from({ length: 30 }, () => ({
+                x: Math.random() * w, y: Math.random() * h, size: Math.random() * 2 + 1,
+                alpha: Math.random(), speed: Math.random() * 0.03 + 0.01
+            }));
+        }
+
+        function renderIntro() {
+            if (!introActive || !introCtx) return;
+            const w = introCanvas.width, h = introCanvas.height;
+            introCtx.clearRect(0, 0, w, h);
+            for (const s of introStars) {
+                s.alpha += s.speed;
+                if (s.alpha > 1 || s.alpha < 0) s.speed = -s.speed;
+                introCtx.fillStyle = `rgba(253, 224, 71, ${Math.abs(s.alpha)})`;
+                introCtx.beginPath(); introCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2); introCtx.fill();
+            }
+            for (const f of introSnow) {
+                f.y += f.vy * 0.016; f.x += f.vx * 0.016;
+                if (f.y > h) { f.y = 0; f.x = Math.random() * w; }
+                introCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                introCtx.beginPath(); introCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2); introCtx.fill();
+            }
+            requestAnimationFrame(renderIntro);
+        }
+
+        function transitionToGame() {
+            if (!introActive) return;
+            introActive = false;
+            introOverlay.style.opacity = '0';
+            introOverlay.style.visibility = 'hidden';
+        }
+        const autoTransitionTimer = setTimeout(transitionToGame, 10000);
+        enterGameBtn.addEventListener('click', () => { clearTimeout(autoTransitionTimer); transitionToGame(); });
+
+        // 2. 三大照片資料夾管理 (beauty / handsome / couple)
+        const MAX_LIVES = 5;
+        const BEST_SCORE_STORAGE_KEY = 'magic_fingertip_christmas_ninja_best_v2';
+        const YOUTUBE_EASTER_EGG_URL = 'https://www.youtube.com/watch?v=TcXGftd6LL4';
+        const EASTER_EGG_UNLOCK_SCORE = 1500;
+
+        const KNOWN_LEGACY_FILES = [
+            '954681692_2218466595375235_6692260626500790231_n.jpg',
+            '952283695_1632433594762211_9088044512539162957_n.jpg',
+            'LINE_ALBUM_交往週年_261210_2.jpg',
+            'LINE_ALBUM_交往週年_261210_1.jpg',
+            'LINE_ALBUM_可愛漂亮的睿庭與煒俊_261210_7.jpg',
+            'LINE_ALBUM_可愛漂亮的睿庭與煒俊_261210_6.jpg',
+            'LINE_ALBUM_可愛漂亮的睿庭與煒俊_261210_3.jpg',
+            'LINE_ALBUM_可愛漂亮的睿庭與煒俊_261210_4.jpg',
+            'LINE_ALBUM_可愛漂亮的睿庭與煒俊_261210_5.jpg'
+        ];
+
+        const photoPools = {
+            beauty: { images: [], srcSet: new Set(), statusEl: document.getElementById('beautyStatus'), inputEl: document.getElementById('beautyFolderInput') },
+            handsome: { images: [], srcSet: new Set(), statusEl: document.getElementById('handsomeStatus'), inputEl: document.getElementById('handsomeFolderInput') },
+            couple: { images: [], srcSet: new Set(), statusEl: document.getElementById('coupleStatus'), inputEl: document.getElementById('coupleFolderInput') }
+        };
+
+        function updateFolderStatus(key) {
+            const pool = photoPools[key];
+            if (!pool.statusEl) return;
+            if (pool.images.length > 0) {
+                pool.statusEl.textContent = `已載入 ${pool.images.length} 張 ✨`;
+                pool.statusEl.className = 'text-[11px] text-emerald-300 font-bold truncate';
+            } else {
+                pool.statusEl.textContent = '預設圖示 (可選資料夾)';
+                pool.statusEl.className = 'text-[11px] text-amber-300 truncate';
+            }
+        }
+
+        function preloadPhotoFolder(key) {
+            const pool = photoPools[key];
+            const candidates = [...KNOWN_LEGACY_FILES];
+            for (let i = 1; i <= 30; i++) {
+                candidates.push(`${i}.jpg`, `${i}.png`, `${i}.jpeg`, `${i}.webp`);
+            }
+            candidates.forEach((filename) => {
+                const src = `${key}/${filename}`;
+                const img = new Image();
+                img.onload = () => {
+                    if (!pool.srcSet.has(src)) {
+                        pool.srcSet.add(src);
+                        pool.images.push(img);
+                        updateFolderStatus(key);
+                    }
+                };
+                img.onerror = () => updateFolderStatus(key);
+                img.src = src;
+            });
+            updateFolderStatus(key);
+
+            if (pool.inputEl) {
+                pool.inputEl.addEventListener('change', (e) => {
+                    const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+                    if (files.length === 0) return;
+                    pool.images.length = 0;
+                    pool.srcSet.clear();
+                    files.forEach((file) => {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const img = new Image();
+                            img.onload = () => { pool.images.push(img); updateFolderStatus(key); };
+                            img.src = ev.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+            }
+        }
+
+        const PHOTO_THEME_CONFIG = {
+            beauty_photo: {
+                poolKey: 'beauty',
+                emoji: '💜',
+                points: -100,
+                radius: 42,
+                glowInner: 'rgba(216, 180, 254, 0.85)',
+                glowMid: 'rgba(168, 85, 247, 0.55)',
+                glowOuter: 'rgba(126, 34, 206, 0)',
+                haloColor: 'rgba(216, 180, 254, ',
+                borderColor: '#e879f9',
+                shadowColor: '#a855f7',
+                gradTop: '#6b21a8',
+                gradBottom: '#3b0764'
+            },
+            handsome_photo: {
+                poolKey: 'handsome',
+                emoji: '💙',
+                points: 50,
+                radius: 42,
+                glowInner: 'rgba(186, 230, 253, 0.88)',
+                glowMid: 'rgba(56, 189, 248, 0.58)',
+                glowOuter: 'rgba(2, 132, 199, 0)',
+                haloColor: 'rgba(125, 211, 252, ',
+                borderColor: '#38bdf8',
+                shadowColor: '#0ea5e9',
+                gradTop: '#0369a1',
+                gradBottom: '#0c4a6e'
+            },
+            couple_photo: {
+                poolKey: 'couple',
+                emoji: '💖',
+                points: 150,
+                radius: 46,
+                glowInner: 'rgba(254, 205, 211, 0.92)',
+                glowMid: 'rgba(244, 63, 94, 0.62)',
+                glowOuter: 'rgba(225, 29, 72, 0)',
+                haloColor: 'rgba(253, 164, 175, ',
+                borderColor: '#fb7185',
+                shadowColor: '#f43f5e',
+                gradTop: '#be123c',
+                gradBottom: '#881337'
+            }
+        };
+
+        const SCORE_MILESTONE_REWARDS = [
+            { threshold: 250, flagKey: 'hug250', message: '🤗 獲得煒俊抱抱獎勵！', color: '#fde68a', yRatio: 0.20 },
+            { threshold: 750, flagKey: 'kiss750', message: '😘 獲得煒俊親親獎勵！', color: '#fda4af', yRatio: 0.24 },
+            { threshold: 1000, flagKey: 'intimate1000', message: '🔥 獲得煒俊做愛獎勵！', color: '#f9a8d4', yRatio: 0.28 }
+        ];
+
+        const SLICEABLE_TYPES = [
+            { id: 'bauble', name: '聖誕裝飾球', emoji: '🎄', points: 10, radius: 34, weight: 34, primaryColor: '#ef4444', secondaryColor: '#fde047' },
+            { id: 'gingerbread', name: '薑餅人', emoji: '🍪', points: 15, radius: 35, weight: 26, primaryColor: '#d97706', secondaryColor: '#fef3c7' },
+            { id: 'gift', name: '聖誕禮物盒', emoji: '🎁', points: 20, radius: 36, weight: 20, primaryColor: '#ec4899', secondaryColor: '#38bdf8' },
+            { id: 'candycane', name: '拐杖糖', emoji: '🍬', points: 25, radius: 34, weight: 13, primaryColor: '#f43f5e', secondaryColor: '#ffffff' },
+            { id: 'star', name: '金色許願星', emoji: '⭐', points: 50, radius: 38, weight: 7, primaryColor: '#facc15', secondaryColor: '#fef08a', isBonusStar: true }
+        ];
+
+        // 3. Web Audio 音效引擎
+        const SoundEngine = {
+            ctx: null, muted: false, lastSwooshTime: 0,
+            init() {
+                if (this.muted) return null;
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                return this.ctx;
+            },
+            playSwoosh(speedNorm = 1) {
+                const ctx = this.init(); if (!ctx) return;
+                const now = ctx.currentTime; if (now - this.lastSwooshTime < 0.16) return;
+                this.lastSwooshTime = now;
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(320 + Math.min(280, speedNorm * 140), now);
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.14);
+                gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.16);
+            },
+            playSlice(comboCount = 1, isStar = false) {
+                const ctx = this.init(); if (!ctx) return;
+                const now = ctx.currentTime, pitchBoost = Math.min(comboCount * 35, 380);
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = isStar ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime((isStar ? 784 : 587.33) + pitchBoost, now);
+                osc.frequency.exponentialRampToValueAtTime((isStar ? 1318.5 : 987.77) + pitchBoost, now + 0.16);
+                gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.23);
+            },
+            playBeautyHit() {
+                const ctx = this.init(); if (!ctx) return;
+                const now = ctx.currentTime;
+                [440, 349.23, 293.66].forEach((f, idx) => {
+                    const t = now + idx * 0.08, osc = ctx.createOscillator(), gain = ctx.createGain();
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(f, t);
+                    gain.gain.setValueAtTime(0.24, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                    osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + 0.24);
+                });
+            },
+            playLoveBonus(isCouple = false) {
+                const ctx = this.init(); if (!ctx) return;
+                const now = ctx.currentTime;
+                const notes = isCouple ? [587.33, 739.99, 880, 1174.66, 1479.98] : [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((f, idx) => {
+                    const t = now + idx * 0.055, osc = ctx.createOscillator(), gain = ctx.createGain();
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(f, t);
+                    gain.gain.setValueAtTime(0.2, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+                    osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + 0.32);
+                });
+            },
+            playStarburstNova() {
+                const ctx = this.init(); if (!ctx) return;
+                [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+                    const now = ctx.currentTime + i * 0.045, osc = ctx.createOscillator(), gain = ctx.createGain();
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(f, now);
+                    gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                    osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.4);
+                });
+            },
+            playIceBomb() {
+                const ctx = this.init(); if (!ctx) return;
+                const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(165, now); osc.frequency.exponentialRampToValueAtTime(38, now + 0.42);
+                gain.gain.setValueAtTime(0.28, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+                osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.45);
+            },
+            playEasterEggFanfare() {
+                const ctx = this.init(); if (!ctx) return;
+                [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5].forEach((f, idx) => {
+                    const now = ctx.currentTime + idx * 0.07, osc = ctx.createOscillator(), gain = ctx.createGain();
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(f, now);
+                    gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.36);
+                });
+            },
+            playCountdownBeep(secondsLeft) {
+                const ctx = this.init(); if (!ctx) return;
+                const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(secondsLeft === 0 ? 1174.66 : 880, now);
+                gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.19);
+            }
+        };
+
+        // 4. 狀態變數與 DOM 綁定
+        const gameCanvas = document.getElementById('gameCanvas'), ctx = gameCanvas.getContext('2d');
+        const pipCanvas = document.getElementById('pipCanvas'), pipCtx = pipCanvas ? pipCanvas.getContext('2d') : null;
+        const videoEl = document.getElementById('webcamVideo');
+
+        const startModal = document.getElementById('startModal'), gameOverModal = document.getElementById('gameOverModal');
+        const easterEggOverlay = document.getElementById('easterEggOverlay'), hudHeader = document.getElementById('hudHeader');
+        const helperWidget = document.getElementById('helperWidget'), pipWrapper = document.getElementById('pipWrapper');
+        const pipOfflineMask = document.getElementById('pipOfflineMask'), initBanner = document.getElementById('initBanner');
+
+        const scoreHud = document.getElementById('scoreHud'), bestScoreHud = document.getElementById('bestScoreHud');
+        const startBestScoreText = document.getElementById('startBestScoreText'), comboHud = document.getElementById('comboHud');
+        const livesContainer = document.getElementById('livesContainer'), novaStatusLabel = document.getElementById('novaStatusLabel');
+        const novaPercentText = document.getElementById('novaPercentText'), novaChargeBar = document.getElementById('novaChargeBar');
+        const novaHoldPill = document.getElementById('novaHoldPill');
+
+        let gameState = 'MENU', fallbackInputMode = false, showWebcamBg = false, showSkeleton = true;
+        let cameraActive = false, handLandmarker = null, landmarkerLoading = false, lastVideoTime = -1;
+
+        let score = 0, bestScore = loadBestScore(), lives = MAX_LIVES, combo = 0, maxCombo = 0, slicedTotalCount = 0;
+        let comboResetTimer = 0, lastTimestamp = 0;
+        let unlockedMilestones = { hug250: false, kiss750: false, intimate1000: false };
+
+        const NOVA_COOLDOWN_SEC = 10, NOVA_HOLD_REQUIRED_SEC = 0.42;
+        let novaCooldownRemaining = 0, novaGestureHoldTimer = 0;
+
+        let screenShake = 0, frostOverlayAlpha = 0, novaFlashAlpha = 0, screenTintAlpha = 0, screenTintColor = '192, 132, 252';
+        let activeItems = [], slicedHalves = [], particles = [], floatingTexts = [], snowflakes = [];
+        let spawnWaveTimer = 0;
+
+        // 三種專屬照片獨立倒數計時器
+        let beautyPhotoTimer = 0;    // 5 ~ 10 秒
+        let handsomePhotoTimer = 0;  // 7 ~ 10 秒
+        let couplePhotoTimer = 0;    // 15 ~ 20 秒
+
+        let easterEggSpawnTimer = 2.0, easterEggUnlocked = false, easterEggCountdownRaf = null, easterEggRedirectTriggered = false;
+        const EASTER_EGG_COUNTDOWN_SEC = 3.0, EGG_RING_CIRCUMFERENCE = 2 * Math.PI * 52;
+        let bladeTrail = [], isPointerDown = false, smoothedFingerPos = null;
+
+        function randomRange(min, max) {
+            return min + Math.random() * (max - min);
+        }
+
+        function loadBestScore() {
+            try { const v = parseInt(localStorage.getItem(BEST_SCORE_STORAGE_KEY), 10); return Number.isFinite(v) && v > 0 ? v : 0; } catch (_) { return 0; }
+        }
+        function saveBestScore(v) { try { localStorage.setItem(BEST_SCORE_STORAGE_KEY, String(v)); } catch (_) {} }
+        function refreshBestScoreDisplays() { bestScoreHud.textContent = bestScore; startBestScoreText.textContent = bestScore; }
+
+        function updateHudUI() {
+            scoreHud.textContent = score;
+            bestScoreHud.textContent = bestScore;
+            if (combo >= 2) { comboHud.textContent = `${combo}x COMBO!`; comboHud.classList.remove('hidden'); }
+            else { comboHud.classList.add('hidden'); }
+
+            const heartNodes = livesContainer.children;
+            for (let i = 0; i < heartNodes.length; i++) {
+                if (i < lives) {
+                    heartNodes[i].textContent = '❤️';
+                    heartNodes[i].classList.remove('opacity-25', 'grayscale');
+                } else {
+                    heartNodes[i].textContent = '🖤';
+                    heartNodes[i].classList.add('opacity-25', 'grayscale');
+                }
+            }
+
+            const readyRatio = Math.max(0, Math.min(1, 1 - novaCooldownRemaining / NOVA_COOLDOWN_SEC));
+            const pct = Math.round(readyRatio * 100);
+            novaChargeBar.style.width = `${pct}%`;
+            novaPercentText.textContent = `${pct}%`;
+            const manualNovaBtn = document.getElementById('manualNovaBtn');
+            if (novaCooldownRemaining <= 0) {
+                novaStatusLabel.textContent = '🖐️/✌️ 全屏星爆就緒'; novaStatusLabel.className = 'text-cyan-300';
+                manualNovaBtn.disabled = false; manualNovaBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                novaStatusLabel.textContent = `⏳ 星爆充能中 (${novaCooldownRemaining.toFixed(1)}s)`; novaStatusLabel.className = 'text-amber-200';
+                manualNovaBtn.disabled = true; manualNovaBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function checkScoreMilestones() {
+            for (const m of SCORE_MILESTONE_REWARDS) {
+                if (!unlockedMilestones[m.flagKey] && score > m.threshold) {
+                    unlockedMilestones[m.flagKey] = true;
+                    floatingTexts.push({ x: window.innerWidth * 0.5, y: window.innerHeight * m.yRatio, text: m.message, color: m.color, alpha: 1.55, vy: -24 });
+                }
+            }
+        }
+
+        function syncControlModeUI() {
+            const inputModeIcon = document.getElementById('inputModeIcon'), inputModeLabel = document.getElementById('inputModeLabel');
+            const trackerStatusTitle = document.getElementById('trackerStatusTitle'), trackerHintDesc = document.getElementById('trackerHintDesc');
+            const pipDot = document.getElementById('pipDot'), pipHeaderText = document.getElementById('pipHeaderText');
+            if (fallbackInputMode) {
+                inputModeIcon.textContent = '🖱️'; inputModeLabel.textContent = '滑鼠 / 觸控';
+                trackerStatusTitle.textContent = '滑鼠 / 觸控刀光模式';
+                trackerHintDesc.innerHTML = '親手切開 <strong class="text-sky-300">💙帥哥(+50)</strong> 與 <strong class="text-rose-300">💖情侶(+150)</strong>！避開 <strong class="text-purple-300">💜美女(-100)</strong>。';
+                pipDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0'; pipHeaderText.textContent = '滑鼠 / 觸控';
+                pipOfflineMask.classList.remove('hidden');
+            } else {
+                inputModeIcon.textContent = '🖐️'; inputModeLabel.textContent = '手勢模式';
+                trackerStatusTitle.textContent = '食指星塵刀光追蹤中';
+                trackerHintDesc.innerHTML = '親手切開 <strong class="text-sky-300">💙帥哥(+50)</strong> 與 <strong class="text-rose-300">💖情侶(+150)</strong>！避開 <strong class="text-purple-300">💜美女(-100)</strong>（三種照片皆免疫全屏星爆）。';
+                pipDot.className = cameraActive ? 'w-2 h-2 rounded-full bg-emerald-400 shrink-0' : 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+                pipHeaderText.textContent = cameraActive ? '鏡頭指尖追蹤' : '鏡頭未啟用';
+                pipOfflineMask.classList.toggle('hidden', cameraActive);
+            }
+            requestAnimationFrame(resizeAllCanvases);
+        }
+
+        function startGameSession() {
+            SoundEngine.init();
+            if (easterEggCountdownRaf) { cancelAnimationFrame(easterEggCountdownRaf); easterEggCountdownRaf = null; }
+            easterEggRedirectTriggered = false;
+
+            gameState = 'PLAYING';
+            score = 0;
+            lives = MAX_LIVES; // 初始化為 5 條命
+            combo = 0; maxCombo = 0; slicedTotalCount = 0; comboResetTimer = 0;
+            novaCooldownRemaining = 0; novaGestureHoldTimer = 0; novaHoldPill.classList.add('hidden');
+            screenShake = 0; frostOverlayAlpha = 0; novaFlashAlpha = 0; screenTintAlpha = 0;
+            activeItems = []; slicedHalves = []; particles = []; floatingTexts = []; bladeTrail = []; smoothedFingerPos = null;
+
+            spawnWaveTimer = 0.45;
+            beautyPhotoTimer = randomRange(5, 10);     // 美女照 5~10 秒出現一次
+            handsomePhotoTimer = randomRange(7, 10);   // 帥哥照 7~10 秒出現一次
+            couplePhotoTimer = randomRange(15, 20);    // 情侶合照 15~20 秒出現一次
+
+            easterEggUnlocked = false; easterEggSpawnTimer = 2.0;
+            unlockedMilestones = { hug250: false, kiss750: false, intimate1000: false };
+
+            startModal.classList.add('hidden'); gameOverModal.classList.add('hidden'); easterEggOverlay.classList.add('hidden');
+            hudHeader.classList.remove('hidden'); helperWidget.classList.remove('hidden'); pipWrapper.classList.remove('hidden');
+            if (!cameraActive && !fallbackInputMode) fallbackInputMode = true;
+            syncControlModeUI(); updateHudUI(); spawnWave();
+        }
+
+        function endGameSession() {
+            if (gameState === 'GAMEOVER') return;
+            gameState = 'GAMEOVER';
+            hudHeader.classList.add('hidden'); helperWidget.classList.add('hidden'); pipWrapper.classList.add('hidden'); easterEggOverlay.classList.add('hidden');
+            if (score > bestScore) { bestScore = score; saveBestScore(bestScore); }
+            refreshBestScoreDisplays();
+
+            let rankIcon = '🎄', rankTitle = '稱號：星塵見習劍士';
+            if (score >= 1200) { rankIcon = '👑'; rankTitle = '稱號：傳說極光聖誕刀神'; }
+            else if (score >= 650) { rankIcon = '🌟'; rankTitle = '稱號：璀璨星夜魔法使'; }
+            else if (score >= 250) { rankIcon = '🎅'; rankTitle = '稱號：聖誕派對斬擊手'; }
+
+            document.getElementById('overRankIcon').textContent = rankIcon;
+            document.getElementById('overRankTitle').textContent = rankTitle;
+            document.getElementById('overScoreText').textContent = score;
+            document.getElementById('overSlicedCount').textContent = `${slicedTotalCount} 個`;
+            document.getElementById('overMaxCombo').textContent = `${maxCombo}x`;
+            document.getElementById('overNewRecordBadge').classList.toggle('hidden', !(score > 0 && score >= bestScore));
+            gameOverModal.classList.remove('hidden');
+        }
+
+        function resizeAllCanvases() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = window.innerWidth, h = window.innerHeight;
+            gameCanvas.width = Math.floor(w * dpr); gameCanvas.height = Math.floor(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (pipCanvas && pipCtx) {
+                const r = pipCanvas.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) {
+                    pipCanvas.width = Math.floor(r.width * dpr); pipCanvas.height = Math.floor(r.height * dpr);
+                    pipCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+            }
+            if (introCanvas) initIntroParticles();
+        }
+
+        function initSnowflakes() {
+            const w = window.innerWidth, h = window.innerHeight;
+            const count = Math.min(90, Math.max(40, Math.floor((w * h) / 16000)));
+            snowflakes = Array.from({ length: count }, () => ({
+                x: Math.random() * w, y: Math.random() * h, r: Math.random() * 3 + 1.1,
+                vy: Math.random() * 45 + 24, vx: Math.random() * 20 - 10, phase: Math.random() * Math.PI * 2, alpha: Math.random() * 0.55 + 0.3
+            }));
+        }
+
+        // MediaPipe 手勢追蹤
+        function showInitBanner(msg, type = 'info') {
+            initBanner.textContent = msg;
+            initBanner.className = `mb-3 p-2.5 rounded-xl text-xs font-medium border ${type === 'error' ? 'bg-rose-500/20 border-rose-400/50 text-rose-100' : 'bg-amber-400/15 border-amber-300/40 text-amber-100'}`;
+        }
+        function hideInitBanner() { initBanner.classList.add('hidden'); }
+
+        async function ensureHandLandmarker() {
+            if (handLandmarker) return handLandmarker;
+            if (landmarkerLoading) { while (landmarkerLoading) await new Promise((r) => setTimeout(r, 120)); return handLandmarker; }
+            landmarkerLoading = true;
+            try {
+                showInitBanner('遊戲資源載入中，請稍後...', 'info');
+                const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+                handLandmarker = await HandLandmarker.createFromOptions(vision, {
+                    baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: 'GPU' },
+                    runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.55, minTrackingConfidence: 0.55
+                });
+                landmarkerLoading = false; return handLandmarker;
+            } catch (err) { landmarkerLoading = false; throw err; }
+        }
+
+        async function startWithCamera() {
+            const startCameraBtn = document.getElementById('startCameraBtn'), startFallbackBtn = document.getElementById('startFallbackBtn');
+            startCameraBtn.disabled = true; startFallbackBtn.disabled = true;
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('不支援攝影機');
+                await ensureHandLandmarker();
+                showInitBanner('正在啟動攝影機...', 'info');
+                if (!videoEl.srcObject) {
+                    videoEl.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false });
+                }
+                await new Promise((resolve, reject) => {
+                    if (videoEl.readyState >= 2) { videoEl.play().then(resolve).catch(reject); return; }
+                    videoEl.onloadedmetadata = () => videoEl.play().then(resolve).catch(reject);
+                    videoEl.onerror = () => reject(new Error('讀取失敗'));
+                });
+                cameraActive = true; fallbackInputMode = false; hideInitBanner(); startGameSession();
+            } catch (_) {
+                showInitBanner('無法開啟攝影機，請檢查權限或使用「滑鼠/觸控模式」。', 'error');
+            } finally {
+                startCameraBtn.disabled = false; startFallbackBtn.disabled = false;
+            }
+        }
+
+        function isNovaGesturePose(landmarks) {
+            if (!landmarks || landmarks.length < 21) return false;
+            const indexExt = landmarks[8].y < landmarks[6].y - 0.02, midExt = landmarks[12].y < landmarks[10].y - 0.02;
+            const ringExt = landmarks[16].y < landmarks[14].y - 0.02, pinkyExt = landmarks[20].y < landmarks[18].y - 0.02;
+            const ringFold = landmarks[16].y > landmarks[14].y, pinkyFold = landmarks[20].y > landmarks[18].y;
+            return (indexExt && midExt && ringExt && pinkyExt) || (indexExt && midExt && ringFold && pinkyFold);
+        }
+
+        function processHandTracking(nowMs, dt) {
+            if (fallbackInputMode || !cameraActive || !handLandmarker || videoEl.readyState < 2 || videoEl.currentTime === lastVideoTime) return;
+            lastVideoTime = videoEl.currentTime;
+            try {
+                const res = handLandmarker.detectForVideo(videoEl, nowMs);
+                if (res && res.landmarks && res.landmarks.length > 0) {
+                    const lm = res.landmarks[0];
+                    const rawX = (1 - lm[8].x) * window.innerWidth, rawY = lm[8].y * window.innerHeight;
+                    if (!smoothedFingerPos) smoothedFingerPos = { x: rawX, y: rawY };
+                    else { smoothedFingerPos.x += (rawX - smoothedFingerPos.x) * 0.55; smoothedFingerPos.y += (rawY - smoothedFingerPos.y) * 0.55; }
+                    appendBladePoint(smoothedFingerPos.x, smoothedFingerPos.y, nowMs);
+
+                    if (novaCooldownRemaining <= 0 && isNovaGesturePose(lm)) {
+                        novaGestureHoldTimer += dt;
+                        novaHoldPill.textContent = `蓄力 ${Math.min(100, Math.round((novaGestureHoldTimer / NOVA_HOLD_REQUIRED_SEC) * 100))}%`;
+                        novaHoldPill.classList.remove('hidden');
+                        if (novaGestureHoldTimer >= NOVA_HOLD_REQUIRED_SEC) { novaGestureHoldTimer = 0; novaHoldPill.classList.add('hidden'); triggerStarburstNova(); }
+                    } else {
+                        novaGestureHoldTimer = Math.max(0, novaGestureHoldTimer - dt * 2);
+                        if (novaGestureHoldTimer <= 0.02) novaHoldPill.classList.add('hidden');
+                    }
+                } else {
+                    smoothedFingerPos = null; novaGestureHoldTimer = 0; novaHoldPill.classList.add('hidden');
+                }
+            } catch (_) {}
+        }
+
+        function appendBladePoint(x, y, nowMs) {
+            const last = bladeTrail[bladeTrail.length - 1];
+            if (last) {
+                const dist = Math.hypot(x - last.x, y - last.y);
+                if (dist < 3) return;
+                const speed = dist / Math.max(0.004, (nowMs - last.time) / 1000);
+                if (speed > 650) SoundEngine.playSwoosh(speed / 1200);
+            }
+            bladeTrail.push({ x, y, time: nowMs });
+            if (bladeTrail.length > 22) bladeTrail.shift();
+        }
+
+        function pointToSegmentDistance(px, py, x1, y1, x2, y2) {
+            const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+            if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+            const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+            return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+        }
+
+        gameCanvas.addEventListener('pointerdown', (e) => { if (gameState === 'PLAYING') { isPointerDown = true; bladeTrail = []; appendBladePoint(e.clientX, e.clientY, performance.now()); } });
+        window.addEventListener('pointermove', (e) => { if (gameState === 'PLAYING' && (fallbackInputMode || isPointerDown)) appendBladePoint(e.clientX, e.clientY, performance.now()); });
+        window.addEventListener('pointerup', () => { isPointerDown = false; });
+
+        // 拋射物生成
+        function pickWeightedSliceable() {
+            const total = SLICEABLE_TYPES.reduce((a, b) => a + b.weight, 0);
+            let r = Math.random() * total;
+            for (const it of SLICEABLE_TYPES) { if (r < it.weight) return it; r -= it.weight; }
+            return SLICEABLE_TYPES[0];
+        }
+
+        function spawnSpecialPhotoProjectile(kind) {
+            const cfg = PHOTO_THEME_CONFIG[kind];
+            const pool = photoPools[cfg.poolKey].images;
+            const img = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : null;
+            launchProjectile({
+                kind,
+                emoji: cfg.emoji,
+                photoImg: img,
+                points: cfg.points,
+                radius: cfg.radius,
+                speedScale: kind === 'couple_photo' ? 0.88 : 0.94
+            });
+        }
+
+        function spawnWave() {
+            const count = Math.random() < 0.35 ? 3 : 2;
+            const includeBomb = Math.random() < Math.min(0.40, 0.20 + score / 4000);
+            for (let i = 0; i < count; i++) {
+                if (includeBomb && i === count - 1) {
+                    launchProjectile({ kind: 'bomb', emoji: '💣', points: 0, radius: 33 });
+                } else {
+                    launchProjectile({ kind: 'item', ...pickWeightedSliceable() });
+                }
+            }
+        }
+
+        function spawnEasterEggCharacter() {
+            if (activeItems.some((item) => item.kind === 'easter_egg')) return;
+            launchProjectile({ kind: 'easter_egg', emoji: '🎬', points: 100, radius: 44, speedScale: 0.86 });
+            floatingTexts.push({ x: window.innerWidth * 0.5, y: window.innerHeight * 0.22, text: '✨ 週年彩蛋出現！邱睿庭快用指尖刀光切開它！ ✨', color: '#fde047', alpha: 1.2, vy: -22 });
+        }
+
+        function launchProjectile(config) {
+            const w = window.innerWidth, h = window.innerHeight, margin = Math.max(70, w * 0.12);
+            const startX = margin + Math.random() * (w - margin * 2), startY = h + 45;
+            const targetPeakY = h * (0.16 + Math.random() * 0.28);
+            const gravity = 760 * (config.speedScale || 1);
+            const vy = -Math.sqrt(2 * gravity * Math.max(180, startY - targetPeakY));
+            const vx = (w * 0.5 - startX) * (0.45 + Math.random() * 0.45) + (Math.random() - 0.5) * 140;
+            activeItems.push({ ...config, x: startX, y: startY, vx, vy, gravity, rotation: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 4.5, pulsePhase: Math.random() * Math.PI * 2, sliced: false });
+        }
+
+        // 切中物品處理
+        function handleItemSliced(item, sliceAngle = 0) {
+            if (item.sliced) return;
+            item.sliced = true;
+
+            if (item.kind === 'bomb') {
+                lives = Math.max(0, lives - 1); combo = 0; screenShake = 18; frostOverlayAlpha = 0.85; SoundEngine.playIceBomb();
+                spawnSplashParticles(item.x, item.y, '#38bdf8', '#e0f2fe', 28);
+                floatingTexts.push({ x: item.x, y: item.y - 20, text: '❄️ 冰塊炸彈！-1 ❤️', color: '#7dd3fc', alpha: 1, vy: -65 });
+                updateHudUI();
+                if (lives <= 0) endGameSession();
+                return;
+            }
+
+            // 💜 美女照：扣 100 分
+            if (item.kind === 'beauty_photo') {
+                score = Math.max(0, score - 100); combo = 0; screenShake = 14;
+                screenTintColor = '192, 132, 252'; screenTintAlpha = 0.65;
+                SoundEngine.playBeautyHit();
+                spawnSlicedHalves(item, sliceAngle);
+                spawnSplashParticles(item.x, item.y, '#a855f7', '#f0abfc', 32);
+                floatingTexts.push({ x: item.x, y: item.y - 24, text: '💜 消到美女了！-100 分', color: '#f0abfc', alpha: 1.35, vy: -55 });
+                updateHudUI();
+                return;
+            }
+
+            // 💙 帥哥照：+50 分
+            if (item.kind === 'handsome_photo') {
+                slicedTotalCount++; combo++; if (combo > maxCombo) maxCombo = combo; comboResetTimer = 1.65;
+                score += 50;
+                if (score > bestScore) { bestScore = score; saveBestScore(bestScore); }
+                screenTintColor = '56, 189, 248'; screenTintAlpha = 0.5;
+                SoundEngine.playLoveBonus(false);
+                spawnSlicedHalves(item, sliceAngle);
+                spawnSplashParticles(item.x, item.y, '#38bdf8', '#bae6fd', 32);
+                floatingTexts.push({ x: item.x, y: item.y - 24, text: '💙 切中帥哥！+50 分', color: '#7dd3fc', alpha: 1.35, vy: -62 });
+                checkScoreMilestones(); updateHudUI();
+                return;
+            }
+
+            // 💖 情侶合照：+150 分
+            if (item.kind === 'couple_photo') {
+                slicedTotalCount++; combo += 2; if (combo > maxCombo) maxCombo = combo; comboResetTimer = 1.8;
+                score += 150;
+                if (score > bestScore) { bestScore = score; saveBestScore(bestScore); }
+                screenShake = 10; screenTintColor = '251, 113, 133'; screenTintAlpha = 0.65;
+                SoundEngine.playLoveBonus(true);
+                spawnSlicedHalves(item, sliceAngle);
+                spawnSplashParticles(item.x, item.y, '#fb7185', '#fecdd3', 45);
+                floatingTexts.push({ x: item.x, y: item.y - 28, text: '💖 甜蜜暴擊！+150 分', color: '#fda4af', alpha: 1.45, vy: -68 });
+                checkScoreMilestones(); updateHudUI();
+                return;
+            }
+
+            if (item.kind === 'easter_egg') {
+                triggerEasterEggRedirection(item);
+                return;
+            }
+
+            slicedTotalCount++; combo++; if (item.isBonusStar) combo += 1;
+            if (combo > maxCombo) maxCombo = combo;
+            comboResetTimer = 1.65;
+
+            const mult = combo >= 8 ? 2.0 : combo >= 4 ? 1.5 : 1.0;
+            const gained = Math.round(item.points * mult);
+            score += gained;
+            if (score > bestScore) { bestScore = score; saveBestScore(bestScore); }
+            if (novaCooldownRemaining > 0) novaCooldownRemaining = Math.max(0, novaCooldownRemaining - 1.0);
+
+            SoundEngine.playSlice(combo, Boolean(item.isBonusStar));
+            spawnSlicedHalves(item, sliceAngle);
+            spawnSplashParticles(item.x, item.y, item.primaryColor, item.secondaryColor, item.isBonusStar ? 30 : 18);
+            floatingTexts.push({ x: item.x, y: item.y - 18, text: mult > 1 ? `+${gained} (${mult}x)` : `+${gained}`, color: item.secondaryColor, alpha: 1, vy: -72 });
+            checkScoreMilestones(); updateHudUI();
+        }
+
+        function spawnSlicedHalves(item, sliceAngle) {
+            const perp = sliceAngle + Math.PI / 2;
+            [-1, 1].forEach((side) => {
+                slicedHalves.push({
+                    kind: item.kind, photoImg: item.photoImg || null, emoji: item.emoji, radius: item.radius,
+                    x: item.x + Math.cos(perp) * side * 8, y: item.y + Math.sin(perp) * side * 8,
+                    vx: item.vx * 0.65 + Math.cos(perp) * side * 135, vy: item.vy * 0.65 - 60 + Math.sin(perp) * side * 135,
+                    gravity: item.gravity * 1.05, rotation: item.rotation, rotSpeed: side * (4.5 + Math.random() * 3), side, alpha: 1
+                });
+            });
+        }
+
+        function spawnSplashParticles(x, y, c1, c2, count = 20) {
+            for (let i = 0; i < count; i++) {
+                const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4, spd = Math.random() * 240 + 70;
+                particles.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 50, size: Math.random() * 5 + 2.2, color: i % 2 === 0 ? c1 : c2, alpha: 1, decay: Math.random() * 1.3 + 1.1 });
+            }
+        }
+
+        // 全屏星爆：免疫所有照片（beauty_photo、handsome_photo、couple_photo）、炸彈、彩蛋
+        const NOVA_IMMUNE_KINDS = new Set(['bomb', 'easter_egg', 'beauty_photo', 'handsome_photo', 'couple_photo']);
+        function triggerStarburstNova() {
+            if (gameState !== 'PLAYING' || novaCooldownRemaining > 0) return;
+            novaCooldownRemaining = NOVA_COOLDOWN_SEC; novaFlashAlpha = 0.72; screenShake = 12; SoundEngine.playStarburstNova();
+            const targets = activeItems.filter((it) => !it.sliced && !NOVA_IMMUNE_KINDS.has(it.kind));
+            targets.forEach((it, idx) => handleItemSliced(it, (idx * Math.PI) / 4));
+            checkScoreMilestones(); updateHudUI();
+        }
+
+        function triggerEasterEggRedirection(item) {
+            if (gameState === 'EASTER_EGG') return;
+            gameState = 'EASTER_EGG'; easterEggRedirectTriggered = false;
+            SoundEngine.playEasterEggFanfare(); screenShake = 16; novaFlashAlpha = 0.75;
+            document.getElementById('eggCountdownNumber').textContent = '3';
+            document.getElementById('eggRedirectStatus').textContent = `目標網址：${YOUTUBE_EASTER_EGG_URL}`;
+            easterEggOverlay.classList.remove('hidden');
+
+            if (easterEggCountdownRaf) cancelAnimationFrame(easterEggCountdownRaf);
+            const startMs = performance.now(); let lastSec = 3;
+            const step = (now) => {
+                if (gameState !== 'EASTER_EGG') return;
+                const rem = Math.max(0, EASTER_EGG_COUNTDOWN_SEC - (now - startMs) / 1000);
+                const ratio = rem / EASTER_EGG_COUNTDOWN_SEC;
+                document.getElementById('eggRingProgress').style.strokeDashoffset = String(EGG_RING_CIRCUMFERENCE * (1 - ratio));
+                document.getElementById('eggLinearBar').style.width = `${(ratio * 100).toFixed(1)}%`;
+                const disp = rem <= 0.05 ? 0 : Math.ceil(rem);
+                if (disp !== lastSec) { lastSec = disp; document.getElementById('eggCountdownNumber').textContent = String(disp); SoundEngine.playCountdownBeep(disp); }
+                if (rem <= 0 && !easterEggRedirectTriggered) { easterEggRedirectTriggered = true; navigateToYouTube(); return; }
+                easterEggCountdownRaf = requestAnimationFrame(step);
+            };
+            easterEggCountdownRaf = requestAnimationFrame(step);
+        }
+
+        async function navigateToYouTube() {
+            document.getElementById('eggCountdownNumber').textContent = '0';
+            document.getElementById('eggLinearBar').style.width = '0%';
+            try { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch (_) {}
+            try { if (window.top && window.top !== window) window.top.location.assign(YOUTUBE_EASTER_EGG_URL); else window.location.assign(YOUTUBE_EASTER_EGG_URL); } catch (_) { window.location.href = YOUTUBE_EASTER_EGG_URL; }
+        }
+
+        // 繪製三種正方形光環照片
+        function drawSquareThemedPhoto(targetCtx, item, pulse = 0.5) {
+            const theme = PHOTO_THEME_CONFIG[item.kind];
+            if (!theme) return;
+            const boxSize = item.radius * 2.15, halfSize = boxSize / 2, cornerRadius = 14;
+            const glowRadius = boxSize * (1.15 + pulse * 0.25);
+
+            const radialGlow = targetCtx.createRadialGradient(0, 0, halfSize * 0.6, 0, 0, glowRadius);
+            radialGlow.addColorStop(0, theme.glowInner);
+            radialGlow.addColorStop(0.5, theme.glowMid);
+            radialGlow.addColorStop(1, theme.glowOuter);
+            targetCtx.fillStyle = radialGlow;
+            targetCtx.beginPath(); targetCtx.arc(0, 0, glowRadius, 0, Math.PI * 2); targetCtx.fill();
+
+            targetCtx.save();
+            targetCtx.strokeStyle = `${theme.haloColor}${(0.55 + pulse * 0.45).toFixed(2)})`;
+            targetCtx.lineWidth = 2.5 + pulse * 1.8;
+            targetCtx.shadowColor = theme.shadowColor; targetCtx.shadowBlur = 20;
+            targetCtx.beginPath(); targetCtx.arc(0, 0, halfSize * (1.26 + pulse * 0.1), 0, Math.PI * 2); targetCtx.stroke();
+            targetCtx.restore();
+
+            targetCtx.save();
+            targetCtx.beginPath();
+            if (targetCtx.roundRect) targetCtx.roundRect(-halfSize, -halfSize, boxSize, boxSize, cornerRadius);
+            else targetCtx.rect(-halfSize, -halfSize, boxSize, boxSize);
+            targetCtx.clip();
+
+            if (item.photoImg && item.photoImg.complete && item.photoImg.naturalWidth > 0) {
+                const iw = item.photoImg.naturalWidth, ih = item.photoImg.naturalHeight, side = Math.min(iw, ih);
+                targetCtx.drawImage(item.photoImg, (iw - side) / 2, (ih - side) / 2, side, side, -halfSize, -halfSize, boxSize, boxSize);
+            } else {
+                const grad = targetCtx.createLinearGradient(-halfSize, -halfSize, halfSize, halfSize);
+                grad.addColorStop(0, theme.gradTop); grad.addColorStop(1, theme.gradBottom);
+                targetCtx.fillStyle = grad; targetCtx.fillRect(-halfSize, -halfSize, boxSize, boxSize);
+                targetCtx.font = `${Math.round(item.radius * 1.4)}px sans-serif`;
+                targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
+                targetCtx.fillText(theme.emoji, 0, 0);
+            }
+            targetCtx.restore();
+
+            targetCtx.save();
+            targetCtx.strokeStyle = theme.borderColor; targetCtx.lineWidth = 3.5;
+            targetCtx.shadowColor = theme.shadowColor; targetCtx.shadowBlur = 18;
+            targetCtx.beginPath();
+            if (targetCtx.roundRect) targetCtx.roundRect(-halfSize, -halfSize, boxSize, boxSize, cornerRadius);
+            else targetCtx.rect(-halfSize, -halfSize, boxSize, boxSize);
+            targetCtx.stroke();
+            targetCtx.restore();
+        }
+
+        // 主更新與渲染迴圈
+        function update(dt, nowMs) {
+            const w = window.innerWidth, h = window.innerHeight;
+            for (const f of snowflakes) {
+                f.phase += dt * 1.6; f.y += f.vy * dt; f.x += (f.vx + Math.sin(f.phase) * 14) * dt;
+                if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
+            }
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 32);
+            if (frostOverlayAlpha > 0) frostOverlayAlpha = Math.max(0, frostOverlayAlpha - dt * 0.75);
+            if (novaFlashAlpha > 0) novaFlashAlpha = Math.max(0, novaFlashAlpha - dt * 1.4);
+            if (screenTintAlpha > 0) screenTintAlpha = Math.max(0, screenTintAlpha - dt * 1.1);
+
+            while (bladeTrail.length > 0 && nowMs - bladeTrail[0].time > 140) bladeTrail.shift();
+
+            for (let i = slicedHalves.length - 1; i >= 0; i--) {
+                const half = slicedHalves[i];
+                half.x += half.vx * dt; half.y += half.vy * dt; half.vy += half.gravity * dt;
+                half.rotation += half.rotSpeed * dt; half.alpha -= dt * 0.85;
+                if (half.alpha <= 0 || half.y > h + 120) slicedHalves.splice(i, 1);
+            }
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 280 * dt; p.alpha -= p.decay * dt;
+                if (p.alpha <= 0) particles.splice(i, 1);
+            }
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt; ft.alpha -= dt * 0.9;
+                if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+            }
+
+            if (gameState !== 'PLAYING') return;
+            processHandTracking(nowMs, dt);
+
+            if (novaCooldownRemaining > 0) { novaCooldownRemaining = Math.max(0, novaCooldownRemaining - dt); updateHudUI(); }
+            if (combo > 0) { comboResetTimer -= dt; if (comboResetTimer <= 0) { combo = 0; updateHudUI(); } }
+
+            // 1. 普通禮物與炸彈波次
+            spawnWaveTimer -= dt;
+            if (spawnWaveTimer <= 0) {
+                spawnWave();
+                spawnWaveTimer = Math.max(1.05, 1.85 - Math.min(0.7, score / 1600));
+            }
+
+            // 2. 扣 100 分美女照：每 5 ~ 10 秒出現一次
+            beautyPhotoTimer -= dt;
+            if (beautyPhotoTimer <= 0) {
+                spawnSpecialPhotoProjectile('beauty_photo');
+                beautyPhotoTimer = randomRange(5, 10);
+            }
+
+            // 3. +50 分帥哥照：每 7 ~ 10 秒出現一次
+            handsomePhotoTimer -= dt;
+            if (handsomePhotoTimer <= 0) {
+                spawnSpecialPhotoProjectile('handsome_photo');
+                handsomePhotoTimer = randomRange(7, 10);
+            }
+
+            // 4. +150 分情侶合照：每 15 ~ 20 秒出現一次
+            couplePhotoTimer -= dt;
+            if (couplePhotoTimer <= 0) {
+                spawnSpecialPhotoProjectile('couple_photo');
+                couplePhotoTimer = randomRange(15, 20);
+            }
+
+            if (score > EASTER_EGG_UNLOCK_SCORE) {
+                if (!easterEggUnlocked) {
+                    easterEggUnlocked = true; easterEggSpawnTimer = 2.0;
+                    floatingTexts.push({ x: w * 0.5, y: h * 0.34, text: '🎉 突破 1500 分！週年彩蛋已解鎖！', color: '#67e8f9', alpha: 1.4, vy: -26 });
+                }
+                easterEggSpawnTimer -= dt;
+                if (easterEggSpawnTimer <= 0) { spawnEasterEggCharacter(); easterEggSpawnTimer = 13 + Math.random() * 5; }
+            }
+
+            for (let i = activeItems.length - 1; i >= 0; i--) {
+                const item = activeItems[i];
+                item.x += item.vx * dt; item.y += item.vy * dt; item.vy += item.gravity * dt;
+                item.rotation += item.rotSpeed * dt; item.pulsePhase += dt * 7;
+
+                if (!item.sliced && bladeTrail.length >= 2) {
+                    for (let j = Math.max(1, bladeTrail.length - 5); j < bladeTrail.length; j++) {
+                        const p1 = bladeTrail[j - 1], p2 = bladeTrail[j];
+                        const segSpeed = Math.hypot(p2.x - p1.x, p2.y - p1.y) / Math.max(0.004, (p2.time - p1.time) / 1000);
+                        if (segSpeed > 90 && pointToSegmentDistance(item.x, item.y, p1.x, p1.y, p2.x, p2.y) <= item.radius * 1.18) {
+                            handleItemSliced(item, Math.atan2(p2.y - p1.y, p2.x - p1.x));
+                            break;
+                        }
+                    }
+                }
+                if (item.sliced || item.y > h + 110) activeItems.splice(i, 1);
+            }
+        }
+
+        function render(nowMs) {
+            const w = window.innerWidth, h = window.innerHeight, t = nowMs * 0.001;
+            ctx.save();
+            if (screenShake > 0) ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+            ctx.clearRect(0, 0, w, h);
+
+            if (showWebcamBg && cameraActive && videoEl.readyState >= 2) {
+                ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1);
+                const vRatio = videoEl.videoWidth / videoEl.videoHeight, cRatio = w / h;
+                let dw, dh, ox, oy;
+                if (cRatio > vRatio) { dw = w; dh = w / vRatio; ox = 0; oy = (h - dh) / 2; }
+                else { dh = h; dw = h * vRatio; ox = (w - dw) / 2; oy = 0; }
+                ctx.drawImage(videoEl, ox, oy, dw, dh); ctx.restore();
+                ctx.fillStyle = 'rgba(9, 13, 30, 0.52)'; ctx.fillRect(0, 0, w, h);
+            } else {
+                const bg = ctx.createLinearGradient(0, 0, 0, h);
+                bg.addColorStop(0, '#050816'); bg.addColorStop(0.5, '#111936'); bg.addColorStop(1, '#091a24');
+                ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+            }
+
+            for (const f of snowflakes) {
+                ctx.fillStyle = `rgba(248, 250, 252, ${f.alpha})`;
+                ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+            }
+
+            for (const half of slicedHalves) {
+                ctx.save(); ctx.globalAlpha = Math.max(0, half.alpha);
+                ctx.translate(half.x, half.y); ctx.rotate(half.rotation); ctx.beginPath();
+                if (half.side < 0) ctx.rect(-half.radius * 1.8, -half.radius * 1.8, half.radius * 1.8, half.radius * 3.6);
+                else ctx.rect(0, -half.radius * 1.8, half.radius * 1.8, half.radius * 3.6);
+                ctx.clip();
+                if (PHOTO_THEME_CONFIG[half.kind]) drawSquareThemedPhoto(ctx, half, 0.3);
+                else { ctx.font = `${Math.round(half.radius * 1.85)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(half.emoji, 0, 0); }
+                ctx.restore();
+            }
+
+            for (const item of activeItems) {
+                ctx.save(); ctx.translate(item.x, item.y);
+                if (PHOTO_THEME_CONFIG[item.kind]) {
+                    const pulse = 0.5 + 0.5 * Math.sin(item.pulsePhase);
+                    ctx.rotate(item.rotation * 0.45);
+                    drawSquareThemedPhoto(ctx, item, pulse);
+                    ctx.restore(); continue;
+                }
+                if (item.kind === 'easter_egg') {
+                    const pulse = 0.5 + 0.5 * Math.sin(item.pulsePhase), glowR = item.radius * (2.3 + pulse * 0.65);
+                    const g = ctx.createRadialGradient(0, 0, item.radius * 0.2, 0, 0, glowR);
+                    g.addColorStop(0, 'rgba(254, 240, 138, 0.92)'); g.addColorStop(0.5, 'rgba(251, 191, 36, 0.5)'); g.addColorStop(1, 'rgba(244, 63, 94, 0)');
+                    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.rotate(item.rotation); ctx.font = `${Math.round(item.radius * 1.9)}px sans-serif`;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(item.emoji, 0, 0);
+                ctx.restore();
+            }
+
+            for (const p of particles) {
+                ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha); ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+
+            if (bladeTrail.length >= 2) {
+                ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                for (let i = 1; i < bladeTrail.length; i++) {
+                    const p0 = bladeTrail[i - 1], p1 = bladeTrail[i];
+                    const age = Math.max(0, 1 - (nowMs - p1.time) / 140), width = Math.max(1.5, 16 * (i / bladeTrail.length) * age);
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${(0.55 * age).toFixed(3)})`; ctx.lineWidth = width * 1.65;
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                    ctx.strokeStyle = `rgba(254, 249, 195, ${(0.95 * age).toFixed(3)})`; ctx.lineWidth = width * 0.65;
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            if (screenTintAlpha > 0) {
+                const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, w * 0.65);
+                g.addColorStop(0, `rgba(${screenTintColor}, 0)`);
+                g.addColorStop(1, `rgba(${screenTintColor}, ${(screenTintAlpha * 0.55).toFixed(3)})`);
+                ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            }
+
+            for (const ft of floatingTexts) {
+                ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, ft.alpha));
+                ctx.font = '900 22px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+                ctx.strokeStyle = 'rgba(5, 8, 22, 0.92)'; ctx.lineWidth = 4.5;
+                ctx.strokeText(ft.text, ft.x, ft.y); ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        function renderPipBox() {
+            if (!pipCanvas || !pipCtx || gameState !== 'PLAYING' || fallbackInputMode || !cameraActive || videoEl.readyState < 2) return;
+            const r = pipCanvas.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) return;
+            pipCtx.clearRect(0, 0, r.width, r.height); pipCtx.save(); pipCtx.translate(r.width, 0); pipCtx.scale(-1, 1);
+            pipCtx.drawImage(videoEl, 0, 0, r.width, r.height); pipCtx.restore();
+        }
+
+        // 事件綁定
+        document.getElementById('startCameraBtn').addEventListener('click', startWithCamera);
+        document.getElementById('startFallbackBtn').addEventListener('click', () => { hideInitBanner(); fallbackInputMode = true; startGameSession(); });
+        document.getElementById('spawnEasterEggBtn').addEventListener('click', () => { if (gameState === 'PLAYING') spawnEasterEggCharacter(); });
+        document.getElementById('toggleBgBtn').addEventListener('click', () => { if (cameraActive) { showWebcamBg = !showWebcamBg; document.getElementById('bgModeLabel').textContent = showWebcamBg ? '背景: 鏡頭實景' : '背景: 極光夜空'; } });
+        document.getElementById('toggleInputModeBtn').addEventListener('click', () => { fallbackInputMode = !fallbackInputMode; syncControlModeUI(); });
+        document.getElementById('toggleSkeletonBtn').addEventListener('click', (e) => { showSkeleton = !showSkeleton; e.target.textContent = `骨架: ${showSkeleton ? '開' : '關'}`; });
+        document.getElementById('manualNovaBtn').addEventListener('click', triggerStarburstNova);
+        document.getElementById('muteToggleBtn').addEventListener('click', () => { SoundEngine.muted = !SoundEngine.muted; document.getElementById('muteIcon').textContent = SoundEngine.muted ? '🔇' : '🔊'; });
+        document.getElementById('easterEggDirectLink').addEventListener('click', (e) => { e.preventDefault(); navigateToYouTube(); });
+        document.getElementById('resumeAfterEggBtn').addEventListener('click', () => { easterEggOverlay.classList.add('hidden'); gameState = 'PLAYING'; });
+        document.getElementById('restartBtn').addEventListener('click', startGameSession);
+        document.getElementById('returnMenuBtn').addEventListener('click', () => {
+            gameState = 'MENU'; gameOverModal.classList.add('hidden'); hudHeader.classList.add('hidden');
+            helperWidget.classList.add('hidden'); pipWrapper.classList.add('hidden'); startModal.classList.remove('hidden');
+        });
+
+        window.addEventListener('resize', () => { resizeAllCanvases(); initSnowflakes(); });
+
+        function mainLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = Math.min(0.05, Math.max(0.001, (timestamp - lastTimestamp) / 1000));
+            lastTimestamp = timestamp;
+            update(dt, timestamp); render(timestamp); renderPipBox();
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshBestScoreDisplays();
+            preloadPhotoFolder('beauty');
+            preloadPhotoFolder('handsome');
+            preloadPhotoFolder('couple');
+            resizeAllCanvases();
+            initSnowflakes();
+            renderIntro();
+            requestAnimationFrame(mainLoop);
+        });
+    </script>
+</body>
+</html>
